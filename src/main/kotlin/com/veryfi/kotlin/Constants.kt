@@ -17,7 +17,7 @@ object Constants {
     /**
      * header for HttpRequest
      */
-    const val USER_AGENT_KOTLIN = "Kotlin Veryfi-Kotlin/2.1.0"
+    const val USER_AGENT_KOTLIN = "Kotlin Veryfi-Kotlin/2.2.0"
 
     /**
      * header for HttpRequest
@@ -38,6 +38,11 @@ object Constants {
      * header for HttpRequest
      */
     const val AUTHORIZATION = "Authorization"
+
+    /**
+     * Prefix identifying client-scoped API keys, which authenticate as a Bearer token (no username).
+     */
+    const val BEARER_KEY_PREFIX = "vrfk_"
 
     /**
      * header for HttpRequest

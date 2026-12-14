@@ -16,7 +16,7 @@ Gradle using Groovy:
 
 ```groovy
 dependencies {
-    implementation 'com.veryfi:veryfi-kotlin:2.1.0'
+    implementation 'com.veryfi:veryfi-kotlin:2.2.0'
 }
 ```
 
@@ -24,7 +24,7 @@ Gradle using Koltin:
 
 ```groovy
 dependencies {
-    implementation("com.veryfi:veryfi-kotlin:2.1.0")
+    implementation("com.veryfi:veryfi-kotlin:2.2.0")
 }
 ```
 
@@ -52,6 +52,26 @@ object Main {
     }
 }
 ``` 
+
+### Authentication
+
+#### Client-scoped keys (recommended)
+
+Veryfi now issues client-scoped API keys. They start with `vrfk_`, aren't tied to a user, and are sent as `Authorization: Bearer <key>`, so `username` can be omitted (pass `apiKey` as a named argument):
+
+```kotlin
+val client = VeryfiClientFactory.createClient("your_client_id", apiKey = "vrfk_your_client_scoped_key")
+```
+
+#### Legacy keys
+
+Keys without the `vrfk_` prefix keep working. They are sent as `Authorization: apikey <username>:<key>` and require both `username` and `apiKey`:
+
+```kotlin
+val client = VeryfiClientFactory.createClient("your_client_id", "your_username", "your_api_key")
+```
+
+The key type is picked from the `vrfk_` prefix (an exact prefix: a key like `xvrfk_...` is a legacy key). The `Client-Id` header is sent with both key types.
 
 ### Thinking Mode
 

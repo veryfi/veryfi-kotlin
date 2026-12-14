@@ -30,12 +30,14 @@ import java.util.logging.Logger
 /**
  *  Veryfi API client for kotlin
  * @param clientId the [String] provided by Veryfi.
- * @param username the [String] provided by Veryfi.
- * @param apiKey the [String] provided by Veryfi.
+ * @param username the [String] provided by Veryfi. Optional for client-scoped (`vrfk_`) keys,
+ *   required for legacy keys.
+ * @param apiKey the [String] provided by Veryfi. Client-scoped keys start with `vrfk_` and are sent as
+ *   `Authorization: Bearer <key>`; any other key is sent as `Authorization: apikey <username>:<key>`.
  */
 class Client(
     private val clientId: String,
-    private val username: String,
+    private val username: String = "",
     private val apiKey: String,
     private val apiVersion: Int
 ) {
@@ -48,8 +50,16 @@ class Client(
      * Creates an instance of [ClientImpl].
      */
     init {
+        require(isClientScopedKey() || username.isNotEmpty()) {
+            "username is required for legacy API keys (only client-scoped ${Constants.BEARER_KEY_PREFIX} keys may omit it)"
+        }
         httpClient = HttpClient.newHttpClient()
     }
+
+    /**
+     * Whether [apiKey] is a client-scoped key (exact `vrfk_` prefix), which authenticates as a Bearer token.
+     */
+    private fun isClientScopedKey(): Boolean = apiKey.startsWith(Constants.BEARER_KEY_PREFIX)
 
     /**
      * Returns a [String] API Base URL with API Version.
@@ -197,7 +207,13 @@ class Client(
      * @return the ApiKey [String]
      */
     private fun getApiKey(): String {
-        return "apikey $username:$apiKey"
+        // Client-scoped keys (vrfk_ prefix) authenticate as a Bearer token and need no username;
+        // all other keys use the legacy `apikey <username>:<key>` format.
+        return if (isClientScopedKey()) {
+            "Bearer $apiKey"
+        } else {
+            "apikey $username:$apiKey"
+        }
     }
 
     /**

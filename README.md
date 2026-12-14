@@ -73,6 +73,8 @@ val client = VeryfiClientFactory.createClient("your_client_id", "your_username",
 
 The key type is picked from the `vrfk_` prefix (an exact prefix: a key like `xvrfk_...` is a legacy key). The `Client-Id` header is sent with both key types.
 
+Client-scoped (`vrfk_`) keys only work with API v8 (the default `apiVersion`); `createClient` throws `IllegalArgumentException` if you pair one with another version. Legacy keys can still use any version.
+
 ### Thinking Mode
 
 [Thinking Mode](https://docs.veryfi.com/api/receipts-invoices/process-a-document/) is Veryfi's agentic data extraction: AI agents review and correct receipt and invoice extraction before the response is returned. Pass `"light"` or `"deep"`, and leave it off to use the standard real-time pipeline (`"deep"` takes longer than `"light"`). `processDocument`, `processDocumentUrl` and their `Async` versions accept it. It currently supports receipts and invoices and must be enabled on your account.

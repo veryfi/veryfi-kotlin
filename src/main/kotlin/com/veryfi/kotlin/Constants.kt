@@ -45,6 +45,11 @@ object Constants {
     const val BEARER_KEY_PREFIX = "vrfk_"
 
     /**
+     * The only API version that accepts client-scoped (vrfk_) keys.
+     */
+    const val BEARER_KEY_API_VERSION = 8
+
+    /**
      * header for HttpRequest
      */
     const val FORM_URL_ENCODED = "application/x-www-form-urlencoded"

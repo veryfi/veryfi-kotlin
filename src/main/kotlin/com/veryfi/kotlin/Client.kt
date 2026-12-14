@@ -34,6 +34,8 @@ import java.util.logging.Logger
  *   required for legacy keys.
  * @param apiKey the [String] provided by Veryfi. Client-scoped keys start with `vrfk_` and are sent as
  *   `Authorization: Bearer <key>`; any other key is sent as `Authorization: apikey <username>:<key>`.
+ * @param apiVersion the API version. Client-scoped (`vrfk_`) keys require v8.
+ * @throws IllegalArgumentException if a legacy key has no username, or a `vrfk_` key is used with an API version other than 8.
  */
 class Client(
     private val clientId: String,
@@ -52,6 +54,9 @@ class Client(
     init {
         require(isClientScopedKey() || username.isNotEmpty()) {
             "username is required for legacy API keys (only client-scoped ${Constants.BEARER_KEY_PREFIX} keys may omit it)"
+        }
+        require(!isClientScopedKey() || apiVersion == Constants.BEARER_KEY_API_VERSION) {
+            "Client-scoped (${Constants.BEARER_KEY_PREFIX}) API keys only work with API v${Constants.BEARER_KEY_API_VERSION} (got v$apiVersion)"
         }
         httpClient = HttpClient.newHttpClient()
     }

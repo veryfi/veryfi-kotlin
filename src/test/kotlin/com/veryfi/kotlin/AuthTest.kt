@@ -77,4 +77,28 @@ class AuthTest {
             VeryfiClientFactory.createClient("cid", apiKey = "xvrfk_abc")
         }
     }
+
+    @Test
+    fun bearerKeyRejectedOnNonV8() {
+        val error = assertThrows<IllegalArgumentException> {
+            VeryfiClientFactory.createClient("cid", apiKey = "vrfk_abc123", apiVersion = 7)
+        }
+        Assertions.assertEquals("Client-scoped (vrfk_) API keys only work with API v8 (got v7)", error.message)
+    }
+
+    @Test
+    fun bearerKeyWorksOnV8() {
+        val client = VeryfiClientFactory.createClient("cid", apiKey = "vrfk_abc123", apiVersion = 8)
+        val request = sentRequest(client)
+        Assertions.assertEquals("Bearer vrfk_abc123", request.headers().firstValue(Constants.AUTHORIZATION).get())
+        Assertions.assertTrue(request.uri().path.startsWith("/api/v8/partner/"))
+    }
+
+    @Test
+    fun legacyKeyStillWorksOnV7() {
+        val client = VeryfiClientFactory.createClient("cid", "user", "legacykey", 7)
+        val request = sentRequest(client)
+        Assertions.assertEquals("apikey user:legacykey", request.headers().firstValue(Constants.AUTHORIZATION).get())
+        Assertions.assertTrue(request.uri().path.startsWith("/api/v7/partner/"))
+    }
 }
